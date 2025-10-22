@@ -1,0 +1,720 @@
+{
+  "trace_metadata": {
+    "generated_at": "2025-10-22T20:00:00Z",
+    "test_scenario": "Two-player multiplayer match with ordered setup and first turn completion",
+    "duration_ms": 12500,
+    "mode": "multiplayer",
+    "players": [
+      { "id": "player_1", "position": 1, "name": "Alice" },
+      { "id": "player_2", "position": 2, "name": "Bob" }
+    ]
+  },
+  "events": [
+    {
+      "timestamp": 0,
+      "event_type": "GAME_INIT",
+      "player_id": "player_1",
+      "details": {
+        "game_id": "game_12345",
+        "game_phase": "setup",
+        "setup_stage": "P1_FLIPS",
+        "initial_state": {
+          "server_seq": 0,
+          "state_version": 1,
+          "state_hash": "abc123",
+          "players_data": [
+            { "position": 1, "cards_flipped_count": 0 },
+            { "position": 2, "cards_flipped_count": 0 }
+          ],
+          "deck_count": 120,
+          "discard_pile_count": 1
+        }
+      }
+    },
+    {
+      "timestamp": 50,
+      "event_type": "CHANNEL_SUBSCRIBE",
+      "player_id": "player_1",
+      "details": {
+        "channel": "unified_game:game_12345",
+        "status": "SUBSCRIBED",
+        "latency_ms": 50
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": false,
+        "presenceEstablished": false,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 120,
+      "event_type": "SNAPSHOT_RECEIVED",
+      "player_id": "player_1",
+      "details": {
+        "server_seq": 0,
+        "state_version": 1,
+        "state_hash": "abc123",
+        "latency_ms": 70
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": false,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 180,
+      "event_type": "PRESENCE_SYNC",
+      "player_id": "player_1",
+      "details": {
+        "online_players": 1,
+        "presence_data": {
+          "player_1": { "online": true, "latency": 50, "connectionQuality": "excellent" }
+        }
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 200,
+      "event_type": "STAGE_CONFIRMED",
+      "player_id": "player_1",
+      "details": {
+        "game_phase": "setup",
+        "setup_stage": "P1_FLIPS",
+        "is_my_stage": true
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": true
+      }
+    },
+    {
+      "timestamp": 250,
+      "event_type": "UI_READY",
+      "player_id": "player_1",
+      "details": {
+        "all_gates_passed": true,
+        "message": "UI READY - All gates passed"
+      }
+    },
+    {
+      "timestamp": 500,
+      "event_type": "CHANNEL_SUBSCRIBE",
+      "player_id": "player_2",
+      "details": {
+        "channel": "unified_game:game_12345",
+        "status": "SUBSCRIBED",
+        "latency_ms": 45
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": false,
+        "presenceEstablished": false,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 570,
+      "event_type": "SNAPSHOT_RECEIVED",
+      "player_id": "player_2",
+      "details": {
+        "server_seq": 0,
+        "state_version": 1,
+        "state_hash": "abc123",
+        "latency_ms": 70
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": false,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 620,
+      "event_type": "PRESENCE_JOIN",
+      "player_id": "player_2",
+      "details": {
+        "online_players": 2,
+        "new_presence": {
+          "player_2": { "online": true, "latency": 45, "connectionQuality": "excellent" }
+        }
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 650,
+      "event_type": "STAGE_CONFIRMED",
+      "player_id": "player_2",
+      "details": {
+        "game_phase": "setup",
+        "setup_stage": "P1_FLIPS",
+        "is_my_stage": false,
+        "waiting_for": "player_1"
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 1000,
+      "event_type": "ACTION_SENT",
+      "player_id": "player_1",
+      "action": "setup_flip",
+      "details": {
+        "client_seq": 1,
+        "card_index": 0,
+        "expected_state_version": 1,
+        "optimistic_update": "cards[0].revealed = true, cards_flipped_count = 1"
+      }
+    },
+    {
+      "timestamp": 1010,
+      "event_type": "OPTIMISTIC_UPDATE",
+      "player_id": "player_1",
+      "details": {
+        "local_state_version": 1,
+        "cards_flipped_count": 1,
+        "ui_response_time_ms": 10
+      }
+    },
+    {
+      "timestamp": 1080,
+      "event_type": "ACK_RECEIVED",
+      "player_id": "player_1",
+      "details": {
+        "server_seq": 1,
+        "state_version": 2,
+        "state_hash": "def456",
+        "success": true,
+        "latency_ms": 80,
+        "optimistic_match": true
+      }
+    },
+    {
+      "timestamp": 1100,
+      "event_type": "DIFF_RECEIVED",
+      "player_id": "player_2",
+      "details": {
+        "server_seq": 1,
+        "state_version": 2,
+        "state_hash": "def456",
+        "changes": {
+          "players_data[0].cards[0].revealed": true,
+          "players_data[0].cards_flipped_count": 1
+        },
+        "latency_ms": 100
+      }
+    },
+    {
+      "timestamp": 1500,
+      "event_type": "ACTION_SENT",
+      "player_id": "player_1",
+      "action": "setup_flip",
+      "details": {
+        "client_seq": 2,
+        "card_index": 4,
+        "expected_state_version": 2,
+        "optimistic_update": "cards[4].revealed = true, cards_flipped_count = 2"
+      }
+    },
+    {
+      "timestamp": 1510,
+      "event_type": "OPTIMISTIC_UPDATE",
+      "player_id": "player_1",
+      "details": {
+        "local_state_version": 2,
+        "cards_flipped_count": 2,
+        "ui_response_time_ms": 10
+      }
+    },
+    {
+      "timestamp": 1585,
+      "event_type": "ACK_RECEIVED",
+      "player_id": "player_1",
+      "details": {
+        "server_seq": 2,
+        "state_version": 3,
+        "state_hash": "ghi789",
+        "success": true,
+        "latency_ms": 85,
+        "optimistic_match": true,
+        "setup_stage_transition": "P1_FLIPS → P2_FLIPS"
+      }
+    },
+    {
+      "timestamp": 1600,
+      "event_type": "DIFF_RECEIVED",
+      "player_id": "player_2",
+      "details": {
+        "server_seq": 2,
+        "state_version": 3,
+        "state_hash": "ghi789",
+        "changes": {
+          "players_data[0].cards[4].revealed": true,
+          "players_data[0].cards_flipped_count": 2,
+          "setup_stage": "P2_FLIPS"
+        },
+        "latency_ms": 100
+      }
+    },
+    {
+      "timestamp": 1620,
+      "event_type": "STAGE_CONFIRMED",
+      "player_id": "player_2",
+      "details": {
+        "game_phase": "setup",
+        "setup_stage": "P2_FLIPS",
+        "is_my_stage": true
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": true
+      }
+    },
+    {
+      "timestamp": 1650,
+      "event_type": "UI_READY",
+      "player_id": "player_2",
+      "details": {
+        "all_gates_passed": true,
+        "message": "UI READY - All gates passed"
+      }
+    },
+    {
+      "timestamp": 1650,
+      "event_type": "STAGE_CONFIRMED",
+      "player_id": "player_1",
+      "details": {
+        "game_phase": "setup",
+        "setup_stage": "P2_FLIPS",
+        "is_my_stage": false,
+        "waiting_for": "player_2"
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 2500,
+      "event_type": "ACTION_SENT",
+      "player_id": "player_2",
+      "action": "setup_flip",
+      "details": {
+        "client_seq": 1,
+        "card_index": 1,
+        "expected_state_version": 3,
+        "optimistic_update": "cards[1].revealed = true, cards_flipped_count = 1"
+      }
+    },
+    {
+      "timestamp": 2510,
+      "event_type": "OPTIMISTIC_UPDATE",
+      "player_id": "player_2",
+      "details": {
+        "local_state_version": 3,
+        "cards_flipped_count": 1,
+        "ui_response_time_ms": 10
+      }
+    },
+    {
+      "timestamp": 2590,
+      "event_type": "ACK_RECEIVED",
+      "player_id": "player_2",
+      "details": {
+        "server_seq": 3,
+        "state_version": 4,
+        "state_hash": "jkl012",
+        "success": true,
+        "latency_ms": 90,
+        "optimistic_match": true
+      }
+    },
+    {
+      "timestamp": 2610,
+      "event_type": "DIFF_RECEIVED",
+      "player_id": "player_1",
+      "details": {
+        "server_seq": 3,
+        "state_version": 4,
+        "state_hash": "jkl012",
+        "changes": {
+          "players_data[1].cards[1].revealed": true,
+          "players_data[1].cards_flipped_count": 1
+        },
+        "latency_ms": 110
+      }
+    },
+    {
+      "timestamp": 3200,
+      "event_type": "ACTION_SENT",
+      "player_id": "player_2",
+      "action": "setup_flip",
+      "details": {
+        "client_seq": 2,
+        "card_index": 5,
+        "expected_state_version": 4,
+        "optimistic_update": "cards[5].revealed = true, cards_flipped_count = 2"
+      }
+    },
+    {
+      "timestamp": 3210,
+      "event_type": "OPTIMISTIC_UPDATE",
+      "player_id": "player_2",
+      "details": {
+        "local_state_version": 4,
+        "cards_flipped_count": 2,
+        "ui_response_time_ms": 10
+      }
+    },
+    {
+      "timestamp": 3295,
+      "event_type": "ACK_RECEIVED",
+      "player_id": "player_2",
+      "details": {
+        "server_seq": 4,
+        "state_version": 5,
+        "state_hash": "mno345",
+        "success": true,
+        "latency_ms": 95,
+        "optimistic_match": true,
+        "setup_stage_transition": "P2_FLIPS → SETUP_COMPLETE",
+        "game_phase_transition": "setup → playing",
+        "current_player": 1
+      }
+    },
+    {
+      "timestamp": 3310,
+      "event_type": "DIFF_RECEIVED",
+      "player_id": "player_1",
+      "details": {
+        "server_seq": 4,
+        "state_version": 5,
+        "state_hash": "mno345",
+        "changes": {
+          "players_data[1].cards[5].revealed": true,
+          "players_data[1].cards_flipped_count": 2,
+          "setup_stage": "SETUP_COMPLETE",
+          "game_phase": "playing",
+          "current_player": 1
+        },
+        "latency_ms": 110
+      }
+    },
+    {
+      "timestamp": 3350,
+      "event_type": "TURN_START",
+      "player_id": "player_1",
+      "details": {
+        "game_phase": "playing",
+        "current_player": 1,
+        "turn_timer_seconds": 45
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": true
+      }
+    },
+    {
+      "timestamp": 3350,
+      "event_type": "TURN_START",
+      "player_id": "player_2",
+      "details": {
+        "game_phase": "playing",
+        "current_player": 1,
+        "turn_timer_seconds": 45,
+        "waiting_for": "player_1"
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 5000,
+      "event_type": "HEARTBEAT_SENT",
+      "player_id": "player_1",
+      "details": {
+        "presence_update": {
+          "latency": 82,
+          "connectionQuality": "excellent"
+        }
+      }
+    },
+    {
+      "timestamp": 5000,
+      "event_type": "HEARTBEAT_SENT",
+      "player_id": "player_2",
+      "details": {
+        "presence_update": {
+          "latency": 88,
+          "connectionQuality": "excellent"
+        }
+      }
+    },
+    {
+      "timestamp": 6000,
+      "event_type": "ACTION_SENT",
+      "player_id": "player_1",
+      "action": "draw_card",
+      "details": {
+        "client_seq": 3,
+        "source": "deck",
+        "expected_state_version": 5,
+        "optimistic_update": "drawnCard = deck[0], deck = deck.slice(1)"
+      }
+    },
+    {
+      "timestamp": 6010,
+      "event_type": "OPTIMISTIC_UPDATE",
+      "player_id": "player_1",
+      "details": {
+        "local_state_version": 5,
+        "drawn_card_value": 7,
+        "ui_response_time_ms": 10,
+        "note": "No server sync for draw action - optimistic only"
+      }
+    },
+    {
+      "timestamp": 7500,
+      "event_type": "ACTION_SENT",
+      "player_id": "player_1",
+      "action": "replace_card",
+      "details": {
+        "client_seq": 4,
+        "card_index": 2,
+        "replaced_card_value": "unknown",
+        "new_card_value": 7,
+        "expected_state_version": 5,
+        "optimistic_update": "cards[2] = drawnCard, discardPile = [replacedCard, ...discardPile]",
+        "rpc_used": "execute_game_move (legacy, NOT UnifiedEngine)"
+      }
+    },
+    {
+      "timestamp": 7510,
+      "event_type": "OPTIMISTIC_UPDATE",
+      "player_id": "player_1",
+      "details": {
+        "local_state_version": 5,
+        "cards_2_revealed": true,
+        "cards_2_value": 7,
+        "ui_response_time_ms": 10
+      }
+    },
+    {
+      "timestamp": 7680,
+      "event_type": "ACK_RECEIVED",
+      "player_id": "player_1",
+      "details": {
+        "server_seq": 5,
+        "state_version": 6,
+        "state_hash": "pqr678",
+        "success": true,
+        "latency_ms": 170,
+        "optimistic_match": true,
+        "current_player": 2,
+        "note": "Legacy RPC - no client_seq idempotency check"
+      }
+    },
+    {
+      "timestamp": 7700,
+      "event_type": "DIFF_RECEIVED",
+      "player_id": "player_2",
+      "details": {
+        "server_seq": 5,
+        "state_version": 6,
+        "state_hash": "pqr678",
+        "changes": {
+          "players_data[0].cards[2].revealed": true,
+          "players_data[0].cards[2].value": 7,
+          "discard_pile[0]": { "value": 3, "revealed": true },
+          "current_player": 2,
+          "turn_started_at": "2025-10-22T20:00:07.680Z"
+        },
+        "latency_ms": 190
+      }
+    },
+    {
+      "timestamp": 7750,
+      "event_type": "TURN_END",
+      "player_id": "player_1",
+      "details": {
+        "previous_player": 1,
+        "next_player": 2
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": false
+      }
+    },
+    {
+      "timestamp": 7750,
+      "event_type": "TURN_START",
+      "player_id": "player_2",
+      "details": {
+        "game_phase": "playing",
+        "current_player": 2,
+        "turn_timer_seconds": 45
+      },
+      "readiness_flags": {
+        "channelConnected": true,
+        "stateLoaded": true,
+        "presenceEstablished": true,
+        "isMyTurn": true
+      }
+    },
+    {
+      "timestamp": 8000,
+      "event_type": "WATCHDOG_CHECK",
+      "player_id": "player_1",
+      "details": {
+        "time_since_activity_ms": 320,
+        "status": "healthy",
+        "reconnect_attempts": 0
+      }
+    },
+    {
+      "timestamp": 8000,
+      "event_type": "WATCHDOG_CHECK",
+      "player_id": "player_2",
+      "details": {
+        "time_since_activity_ms": 300,
+        "status": "healthy",
+        "reconnect_attempts": 0
+      }
+    },
+    {
+      "timestamp": 10000,
+      "event_type": "HEARTBEAT_SENT",
+      "player_id": "player_1",
+      "details": {
+        "presence_update": {
+          "latency": 85,
+          "connectionQuality": "excellent"
+        }
+      }
+    },
+    {
+      "timestamp": 10000,
+      "event_type": "HEARTBEAT_SENT",
+      "player_id": "player_2",
+      "details": {
+        "presence_update": {
+          "latency": 90,
+          "connectionQuality": "excellent"
+        }
+      }
+    },
+    {
+      "timestamp": 12000,
+      "event_type": "WATCHDOG_CHECK",
+      "player_id": "player_1",
+      "details": {
+        "time_since_activity_ms": 4320,
+        "status": "healthy",
+        "reconnect_attempts": 0
+      }
+    },
+    {
+      "timestamp": 12000,
+      "event_type": "WATCHDOG_CHECK",
+      "player_id": "player_2",
+      "details": {
+        "time_since_activity_ms": 4300,
+        "status": "healthy",
+        "reconnect_attempts": 0
+      }
+    }
+  ],
+  "performance_summary": {
+    "total_actions": 6,
+    "actions_by_type": {
+      "setup_flip": 4,
+      "draw_card": 1,
+      "replace_card": 1
+    },
+    "latency_stats": {
+      "avg_latency_ms": 92.5,
+      "min_latency_ms": 70,
+      "max_latency_ms": 190,
+      "p50_latency_ms": 88,
+      "p95_latency_ms": 170
+    },
+    "optimistic_updates": {
+      "total": 6,
+      "matches": 6,
+      "rollbacks": 0,
+      "match_rate": 1.0
+    },
+    "readiness_gates": {
+      "avg_time_to_ready_ms": 250,
+      "ui_blocks": 0,
+      "false_syncing_banners": 0
+    },
+    "sync_reliability": {
+      "packets_sent": 6,
+      "packets_received": 6,
+      "packets_lost": 0,
+      "duplicate_packets": 0,
+      "desyncs": 0
+    },
+    "reconnections": {
+      "total": 0,
+      "watchdog_triggers": 0,
+      "manual_reconnects": 0
+    }
+  },
+  "issues_observed": [
+    {
+      "timestamp": 6000,
+      "issue_type": "NO_SERVER_SYNC",
+      "severity": "medium",
+      "description": "Draw card action has no server sync - relies on turn completion to sync deck state",
+      "action": "draw_card",
+      "player_id": "player_1"
+    },
+    {
+      "timestamp": 7500,
+      "issue_type": "LEGACY_RPC_USED",
+      "severity": "high",
+      "description": "Card replacement uses legacy execute_game_move RPC instead of UnifiedEngine.submitAction()",
+      "action": "replace_card",
+      "player_id": "player_1",
+      "recommendation": "Migrate to submitAction('replace_card', optimistic, rollback, payload)"
+    }
+  ],
+  "recommendations": [
+    "Migrate replace_card action to UnifiedEngine.submitAction() for consistent retry/rollback logic",
+    "Add server sync for draw_card action OR document as intentional (turn-level sync)",
+    "Monitor latency spikes > 150ms and implement client-side prediction for draw actions",
+    "Add telemetry for optimistic update mismatch rate (currently 0% - excellent)"
+  ]
+}

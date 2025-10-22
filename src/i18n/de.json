@@ -1,0 +1,32 @@
+{
+  "common": {
+    "back": "Zurück",
+    "next": "Weiter",
+    "cancel": "Abbrechen",
+    "confirm": "Bestätigen",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "loading": "Laden...",
+    "error": "Fehler",
+    "success": "Erfolg",
+    "close": "Schließen"
+  },
+  "auth": {
+    "signIn": "Anmelden",
+    "signUp": "Registrieren",
+    "signOut": "Abmelden"
+  },
+  "home": {
+    "title": "9-Loch",
+    "subtitle": "Erweiterte Familien-Edition",
+    "quickPlay": "Schnellspiel (Solo)",
+    "multiplayer": "Mehrspieler",
+    "journeyMode": "Reisemodus"
+  },
+  "game": {
+    "yourTurn": "Dein Zug",
+    "knock": "Klopfen",
+    "score": "Punktzahl"
+  }
+}

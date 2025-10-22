@@ -1,0 +1,32 @@
+{
+  "common": {
+    "back": "Voltar",
+    "next": "Próximo",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "save": "Salvar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "loading": "Carregando...",
+    "error": "Erro",
+    "success": "Sucesso",
+    "close": "Fechar"
+  },
+  "auth": {
+    "signIn": "Entrar",
+    "signUp": "Registrar",
+    "signOut": "Sair"
+  },
+  "home": {
+    "title": "9-Buraco",
+    "subtitle": "Edição Família Estendida",
+    "quickPlay": "Jogo Rápido (Solo)",
+    "multiplayer": "Multijogador",
+    "journeyMode": "Modo Jornada"
+  },
+  "game": {
+    "yourTurn": "Sua Vez",
+    "knock": "Bater",
+    "score": "Pontuação"
+  }
+}

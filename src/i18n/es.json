@@ -1,0 +1,32 @@
+{
+  "common": {
+    "back": "Atrás",
+    "next": "Siguiente",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "save": "Guardar",
+    "delete": "Eliminar",
+    "edit": "Editar",
+    "loading": "Cargando...",
+    "error": "Error",
+    "success": "Éxito",
+    "close": "Cerrar"
+  },
+  "auth": {
+    "signIn": "Iniciar Sesión",
+    "signUp": "Registrarse",
+    "signOut": "Cerrar Sesión"
+  },
+  "home": {
+    "title": "9-Hoyo",
+    "subtitle": "Edición Familiar Extendida",
+    "quickPlay": "Juego Rápido (Solo)",
+    "multiplayer": "Multijugador",
+    "journeyMode": "Modo Viaje"
+  },
+  "game": {
+    "yourTurn": "Tu Turno",
+    "knock": "Tocar",
+    "score": "Puntuación"
+  }
+}

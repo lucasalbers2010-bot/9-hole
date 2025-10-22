@@ -1,0 +1,590 @@
+{
+  "report_metadata": {
+    "generated_at": "2025-10-22T20:00:00Z",
+    "version": "1.0.0",
+    "tool": "Lovable Parity Analyzer",
+    "project": "Nine Hole Golf Game",
+    "comparison": "Solo (Game.tsx) vs Multiplayer (MultiplayerGame.tsx)"
+  },
+  "summary": {
+    "total_diffs": 25,
+    "blocking": 8,
+    "major": 12,
+    "minor": 5,
+    "overall_parity_score": 0.72
+  },
+  "differences": [
+    {
+      "id": "DIFF-001",
+      "category": "state_machine",
+      "severity": "blocker",
+      "title": "Setup Phase State Machine Divergence",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "49, 293-324",
+        "value": "gamePhase: 'setup' | 'playing' | 'finished' (3 states, single setup phase)",
+        "implementation": "Player flips any 2 cards in any order, instant transition to 'playing'"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "63, 338-437",
+        "value": "gamePhase: 'setup' | 'playing' | 'finished' + setup_stage: 'P1_FLIPS' | 'P2_FLIPS' | 'SETUP_COMPLETE'",
+        "implementation": "Ordered sequential: P1 flips 2 → P2 flips 2, server-gated transitions"
+      },
+      "impact": "Different UX flow, different timing, different state validation logic",
+      "suggested_fix": "Document as intentional architectural difference OR refactor Solo to ordered setup",
+      "requires_decision": true
+    },
+    {
+      "id": "DIFF-002",
+      "category": "networking",
+      "severity": "blocker",
+      "title": "Dual Sync Pipeline in Multiplayer",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "N/A",
+        "value": "None (local state only)",
+        "implementation": "Direct setState() calls"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "413-430 (unified), 479-488, 541-563 (legacy)",
+        "value": "TWO CONFLICTING PIPELINES: UnifiedEngine.submitAction() for setup_flip, legacy supabase.rpc() for card replace/penalty",
+        "implementation": "Hybrid: Some actions use retry/rollback, others don't"
+      },
+      "impact": "Race conditions, lost updates, inconsistent error handling, desync risk",
+      "suggested_fix": "Migrate ALL actions to UnifiedMultiplayerEngine.submitAction(). Remove direct RPC calls.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-003",
+      "category": "animations",
+      "severity": "major",
+      "title": "Animation Timing Constants Usage",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "286, 308, 362, 549, 710",
+        "value": "Mixed: Some use GAME_ANIMATIONS constants, others hardcode 300/500/1000",
+        "implementation": "setTimeout(() => {...}, 300); // Hardcoded"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "397, 466, 488, 562, 610",
+        "value": "Consistent: Always uses GAME_ANIMATIONS.cardFlip.duration, .turnAdvance.delay, etc.",
+        "implementation": "setTimeout(() => {...}, GAME_ANIMATIONS.cardFlip.duration); // Constant"
+      },
+      "impact": "Solo timing may drift from canonical values; harder to maintain consistency",
+      "suggested_fix": "Refactor Solo to use GAME_ANIMATIONS exclusively. Remove all hardcoded timeouts.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-004",
+      "category": "action_handlers",
+      "severity": "blocker",
+      "title": "Card Replacement Sync Logic",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "328-368",
+        "value": "Instant local state update, no server sync",
+        "implementation": "setPlayerCards(newCards); setDiscardPile([replacedCard, ...discardPile]); setDrawnCard(null);"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "494-564",
+        "value": "Optimistic local update + legacy RPC call (not using UnifiedEngine)",
+        "implementation": "setGameState(...optimistic); await supabase.rpc('execute_game_move', {...})"
+      },
+      "impact": "MP uses unreliable sync path (no retry, no rollback, no idempotency for this action)",
+      "suggested_fix": "Replace supabase.rpc('execute_game_move') with submitAction('replace_card', optimistic, rollback, payload)",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-005",
+      "category": "action_handlers",
+      "severity": "blocker",
+      "title": "Penalty Flip Sync Logic",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "272-290",
+        "value": "Instant local state update, no server sync",
+        "implementation": "newCards[index].revealed = true; setPlayerCards(newCards); setPendingPenaltyFlip(false);"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "443-491",
+        "value": "Optimistic local update + legacy RPC call (not using UnifiedEngine)",
+        "implementation": "setGameState(...optimistic); await supabase.rpc('execute_game_move', {...})"
+      },
+      "impact": "MP uses unreliable sync path (no retry, no rollback)",
+      "suggested_fix": "Replace supabase.rpc('execute_game_move') with submitAction('penalty_flip', optimistic, rollback, payload)",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-006",
+      "category": "action_handlers",
+      "severity": "major",
+      "title": "Draw Card Server Sync",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "405-455",
+        "value": "Instant local state update, no validation",
+        "implementation": "const card = deck[0]; setDrawnCard(card); setDeck(deck.slice(1));"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "567-631",
+        "value": "Optimistic local update, NO server sync (relies on realtime subscription only)",
+        "implementation": "const card = gameState.deck[0]; setDrawnCard(card); setGameState(...)"
+      },
+      "impact": "MP doesn't send draw action to server, relies on turn completion to sync deck state. Could desync if player refreshes mid-turn.",
+      "suggested_fix": "Add server sync for draw action OR document as intentional (turn completion syncs full state)",
+      "requires_decision": true
+    },
+    {
+      "id": "DIFF-007",
+      "category": "readiness",
+      "severity": "major",
+      "title": "UI Readiness Gate",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "266-368",
+        "value": "No readiness gate, only phase/player checks",
+        "implementation": "if (currentPlayer !== 'player') return; if (gamePhase !== 'playing') return;"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "318-329, 786-803",
+        "value": "4-flag AND gate: channelSubscribed && authoritativeSnapshotReceived && stageConfirmed && turnOrStageOwnership",
+        "implementation": "if (!uiReady) { console.log('UI not ready'); return; }"
+      },
+      "impact": "MP blocks all input until sync confirmed. Solo has no such protection (but doesn't need it).",
+      "suggested_fix": "None (justified difference). MP needs sync guarantees, Solo is local-only.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-008",
+      "category": "readiness",
+      "severity": "major",
+      "title": "Ready Gate Race Condition",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "N/A",
+        "value": "N/A (no gates)"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "731-739, 786-803",
+        "value": "Mirrored flags: engineFlags → local useState flags → recomputed uiReady",
+        "implementation": "useEffect(() => { setChannelSubscribed(engineFlags.channelConnected); ... }, [engineFlags])"
+      },
+      "impact": "User reports 'Syncing...' appearing when it shouldn't. Lag between engine update and local gate computation.",
+      "suggested_fix": "Remove mirrored local flags. Use engineReady directly from useUnifiedMultiplayer hook.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-009",
+      "category": "turn_management",
+      "severity": "major",
+      "title": "Turn Alternation Logic",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "50, 359, 510, 706",
+        "value": "currentPlayer: 'player' | 'ai', direct toggle",
+        "implementation": "setCurrentPlayer('ai'); setTimeout(() => aiTurn(), 500);"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "52, 311-315, 410, 472, 537",
+        "value": "currentPlayer: number (1-6), calculated via getNextPlayer(current)",
+        "implementation": "const nextPlayer = getNextPlayer(myPlayerPosition); // Server updates current_player"
+      },
+      "impact": "Different type systems, Solo simulates AI, MP relies on server turn enforcement",
+      "suggested_fix": "None (justified difference). Document as intentional: AI simulation vs real players.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-010",
+      "category": "turn_management",
+      "severity": "major",
+      "title": "Turn Timer",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "N/A",
+        "value": "None (player can take infinite time)"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "38, 53",
+        "value": "45-second hard limit (server-enforced)",
+        "implementation": "TURN_TIME_LIMIT = 45; // Server validates turn_started_at timestamp"
+      },
+      "impact": "MP prevents stalling; Solo allows casual pace",
+      "suggested_fix": "None (justified difference). Document as intentional.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-011",
+      "category": "component_architecture",
+      "severity": "major",
+      "title": "Monolithic Component Size",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "1-1566",
+        "value": "1566 lines, 25 useState hooks, all logic inline",
+        "implementation": "Single monolithic component"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "1-1230",
+        "value": "1230 lines, 20 useState hooks + useUnifiedMultiplayer hook",
+        "implementation": "Monolithic but uses external hook for sync"
+      },
+      "impact": "60% code duplication despite shared GameplayEngine. Hard to maintain.",
+      "suggested_fix": "Refactor both to use useGameplayEngine hook. Extract shared handlers.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-012",
+      "category": "validation",
+      "severity": "minor",
+      "title": "Client-Side Validation Redundancy",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "N/A",
+        "value": "No explicit validation calls (logic inline)"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "474-477, 504-506, 531-534",
+        "value": "Calls validateGameState() + GameplayEngine.canReplaceCard() before server sync",
+        "implementation": "const validated = validateGameState({...}); await supabase.rpc(...validated...)"
+      },
+      "impact": "MP validates twice (client + server). Unclear which is authoritative.",
+      "suggested_fix": "Document that server validation is authoritative. Client validation is for UX only.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-013",
+      "category": "rendering",
+      "severity": "minor",
+      "title": "Card Key Stability",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "1207, 1249",
+        "value": "key={idx} for all cards",
+        "implementation": "{playerCards.map((card, idx) => <NineHoleCard key={idx} />)}"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "1107, 1144",
+        "value": "key={idx} for all cards",
+        "implementation": "{gameState.discard_pile.map((card, idx) => <NineHoleCard key={idx} />)}"
+      },
+      "impact": "Index-based keys could cause React reconciliation issues if cards reorder (unlikely in this game)",
+      "suggested_fix": "Use key={card.value + '_' + idx} or stable IDs for robustness",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-014",
+      "category": "audio_haptics",
+      "severity": "minor",
+      "title": "Haptic Feedback Coverage",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "274, 299, 336, 462, 519, 691",
+        "value": "Limited haptics (setup flip, card place, penalty flip only)",
+        "implementation": "haptics.impact('light') | haptics.impact('medium')"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "376, 445, 509, 652, 683",
+        "value": "Consistent haptics across all actions (flip, draw, place, discard)",
+        "implementation": "haptics.impact('light') | haptics.impact('medium')"
+      },
+      "impact": "Solo has less tactile feedback than MP",
+      "suggested_fix": "Add haptics to Solo draw/discard actions for parity",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-015",
+      "category": "state_initialization",
+      "severity": "blocker",
+      "title": "AI Auto-Flip vs Manual Setup",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "212-218, 246-252",
+        "value": "AI auto-flips 2 random cards immediately at game start",
+        "implementation": "const aiIndices = [0,1,2,3,4,5,6,7]; for (let i=0; i<2; i++) { aCards[randIdx].revealed = true; }"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "256-268",
+        "value": "All players start with cards_flipped_count: 0, must manually flip during setup",
+        "implementation": "playersData.push({ player_id, position, cards: playerCards[i], score: 0, cards_flipped_count: 0 })"
+      },
+      "impact": "Solo AI gets instant knowledge of 2 cards; MP all players start equal. Different balance.",
+      "suggested_fix": "None (justified difference). Solo needs AI simulation; MP is player vs player.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-016",
+      "category": "deck_creation",
+      "severity": "minor",
+      "title": "Deck Creation Source",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "178-200",
+        "value": "Local deck creation function, duplicates GameplayEngine.createDeck()",
+        "implementation": "const createDeck = (): GameCard[] => { CARD_VALUES.forEach(...) }"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "257",
+        "value": "Uses shared GameplayEngine.dealCards(players.length)",
+        "implementation": "const { playerCards, deck, discardPile } = GameplayEngine.dealCards(players.length);"
+      },
+      "impact": "Solo duplicates logic instead of using shared engine. Could diverge if constants change.",
+      "suggested_fix": "Refactor Solo to use GameplayEngine.dealCards(2) for parity",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-017",
+      "category": "scoring",
+      "severity": "minor",
+      "title": "Scoring Logic Source",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "783-831",
+        "value": "Local calculateScore() and calculateCurrentScore() functions, duplicate GameplayEngine",
+        "implementation": "const calculateScore = (cards: GameCard[]): number => { /* inline logic */ }"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "N/A (uses shared)",
+        "value": "Uses GameplayEngine.calculateScore() and .calculateCurrentScore() (implied, not visible in excerpts)",
+        "implementation": "GameplayEngine.calculateScore(cards)"
+      },
+      "impact": "Solo duplicates scoring logic. Could diverge if rules change.",
+      "suggested_fix": "Refactor Solo to use GameplayEngine.calculateScore() for parity",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-018",
+      "category": "auto_play",
+      "severity": "major",
+      "title": "Auto-Run / Inactivity Handling",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "69-104, 122-159",
+        "value": "2-minute inactivity → enable auto-run (AI plays for user), 5-minute → disconnect",
+        "implementation": "setTimeout(() => { setAutoRunEnabled(true); }, 2*60*1000)"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "N/A",
+        "value": "None (no auto-play, 45-second turn timer enforces action)",
+        "implementation": "N/A"
+      },
+      "impact": "Solo has casual inactivity tolerance; MP enforces active play",
+      "suggested_fix": "None (justified difference). Document as intentional.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-019",
+      "category": "quick_play",
+      "severity": "minor",
+      "title": "Quick Play Mode",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "68, 634-636",
+        "value": "quickPlay toggle reduces AI think/draw/place delays from 3000/3500/3500 to 500/250/500",
+        "implementation": "const thinkTime = quickPlay ? 500 : 3000;"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "N/A",
+        "value": "None (real players control pace, 45s turn timer is fixed)",
+        "implementation": "N/A"
+      },
+      "impact": "Solo allows speed control; MP pace is player-dependent",
+      "suggested_fix": "None (justified difference). Document as intentional.",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-020",
+      "category": "round_management",
+      "severity": "major",
+      "title": "Multi-Round Support",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "56-60, 776-781, 928-964",
+        "value": "Full multi-round support (1-9 rounds), tracks playerRoundsWon/aiRoundsWon, shows round setup screen",
+        "implementation": "setTotalRounds(num); startNextRound(); currentRound++;"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "N/A (implied in DB schema)",
+        "value": "Database has total_rounds/current_round columns but UI doesn't implement multi-round flow",
+        "implementation": "N/A (not implemented in code shown)"
+      },
+      "impact": "Solo supports full tournament play; MP is single-round only in current implementation",
+      "suggested_fix": "Implement multi-round flow in MP to match Solo feature parity",
+      "requires_decision": true
+    },
+    {
+      "id": "DIFF-021",
+      "category": "discard_pile",
+      "severity": "minor",
+      "title": "Discard Pile Selection Toggle",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "370-403",
+        "value": "Tap to select → highlight, tap again to cancel → return card to pile",
+        "implementation": "if (discardSelected) { setDiscardSelected(false); setMessage('...')  return; }"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "633-673",
+        "value": "Tap to select → highlight, tap again to cancel → return card to pile",
+        "implementation": "if (discardSelected) { audio.playClick(); setDiscardSelected(false); return; }"
+      },
+      "impact": "Identical logic, MP has extra ready gate check",
+      "suggested_fix": "None (parity achieved)",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-022",
+      "category": "discard_drawn_card",
+      "severity": "major",
+      "title": "Discard Drawn Card Flow",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "457-476",
+        "value": "Discard drawn card → animate 'move' → setPendingPenaltyFlip(true) → user must flip unrevealed card",
+        "implementation": "setDrawnCard(animatedCard); setTimeout(() => { setDiscardPile([drawnCard, ...discardPile]); setPendingPenaltyFlip(true); }, 300)"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "675-699",
+        "value": "Discard drawn card → animate 'move' → setPendingPenaltyFlip(true) → user must flip unrevealed card",
+        "implementation": "setDrawnCard(animatedCard); setTimeout(() => { setGameState(...); setPendingPenaltyFlip(true); }, GAME_ANIMATIONS.cardMove.duration)"
+      },
+      "impact": "Identical flow, MP uses constant instead of hardcoded 300",
+      "suggested_fix": "Refactor Solo to use GAME_ANIMATIONS.cardMove.duration",
+      "requires_decision": false
+    },
+    {
+      "id": "DIFF-023",
+      "category": "skip_turn",
+      "severity": "major",
+      "title": "Skip Turn Feature",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "478-514",
+        "value": "Skip turn only when 1 unrevealed card left ('lining up final putt'). Draws and immediately discards.",
+        "implementation": "const unrevealedCount = playerCards.filter(c => !c.revealed).length; if (unrevealedCount !== 1) { setMessage('You can only skip...'); return; }"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "N/A",
+        "value": "No skip turn feature implemented",
+        "implementation": "N/A"
+      },
+      "impact": "Solo has strategic skip option; MP does not (may be intentional for competitive play)",
+      "suggested_fix": "Add skip turn to MP OR document as intentional omission for competitive balance",
+      "requires_decision": true
+    },
+    {
+      "id": "DIFF-024",
+      "category": "final_turn",
+      "severity": "major",
+      "title": "Final Turn After All Cards Revealed",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "352-356, 553-631",
+        "value": "When player reveals last card, AI gets one final turn (aiFinalTurn()). Then game ends.",
+        "implementation": "if (revealedCount === 8) { setTimeout(() => { setCurrentPlayer('ai'); aiFinalTurn(); }, 1000); }"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "N/A",
+        "value": "No final turn logic visible (may be handled server-side or not implemented)",
+        "implementation": "N/A"
+      },
+      "impact": "Solo enforces official Play Nine rule (opponent gets final turn). MP may not.",
+      "suggested_fix": "Implement final turn logic in MP to match Solo rule compliance",
+      "requires_decision": true
+    },
+    {
+      "id": "DIFF-025",
+      "category": "drag_drop",
+      "severity": "minor",
+      "title": "Drag and Drop Support",
+      "solo": {
+        "file": "src/pages/Game.tsx",
+        "lines": "42, 61-62, 834-899",
+        "value": "Full drag-and-drop support using useDragDrop hook (card → discard, drawn card → card slot)",
+        "implementation": "const dragDrop = useDragDrop(); onDragStart={handleCardDragStart} onDrop={handleCardDrop}"
+      },
+      "multiplayer": {
+        "file": "src/pages/MultiplayerGame.tsx",
+        "lines": "N/A",
+        "value": "No drag-and-drop implemented (tap-only interface)",
+        "implementation": "N/A"
+      },
+      "impact": "Solo has richer desktop UX; MP is tap-only (may be intentional for mobile-first design)",
+      "suggested_fix": "Add drag-drop to MP for desktop UX parity OR document as intentional mobile-first design",
+      "requires_decision": true
+    }
+  ],
+  "action_items": [
+    {
+      "priority": "P0_BLOCKER",
+      "items": [
+        "DIFF-002: Migrate all MP actions to UnifiedEngine.submitAction() (remove legacy RPC calls)",
+        "DIFF-004: Replace card replacement RPC with submitAction('replace_card')",
+        "DIFF-005: Replace penalty flip RPC with submitAction('penalty_flip')",
+        "DIFF-001: Document state machine divergence (ordered setup) as intentional OR unify both modes"
+      ]
+    },
+    {
+      "priority": "P1_CRITICAL",
+      "items": [
+        "DIFF-008: Fix ready gate race condition (remove mirrored flags, use engineReady directly)",
+        "DIFF-003: Refactor Solo to use GAME_ANIMATIONS constants exclusively",
+        "DIFF-011: Refactor both modes to use shared useGameplayEngine hook"
+      ]
+    },
+    {
+      "priority": "P2_HIGH",
+      "items": [
+        "DIFF-006: Add server sync for draw action OR document as intentional",
+        "DIFF-016: Refactor Solo to use GameplayEngine.dealCards()",
+        "DIFF-017: Refactor Solo to use GameplayEngine.calculateScore()",
+        "DIFF-020: Implement multi-round support in MP",
+        "DIFF-023: Add skip turn feature to MP OR document omission",
+        "DIFF-024: Implement final turn logic in MP"
+      ]
+    },
+    {
+      "priority": "P3_MEDIUM",
+      "items": [
+        "DIFF-012: Document client vs server validation authority",
+        "DIFF-014: Add haptics to Solo draw/discard actions",
+        "DIFF-022: Refactor Solo to use GAME_ANIMATIONS.cardMove.duration",
+        "DIFF-025: Add drag-drop to MP OR document as mobile-first design"
+      ]
+    },
+    {
+      "priority": "P4_LOW",
+      "items": [
+        "DIFF-013: Use stable card keys (value + index) instead of index only",
+        "DIFF-009: Document turn management difference as intentional",
+        "DIFF-010: Document turn timer difference as intentional",
+        "DIFF-015: Document AI auto-flip difference as intentional",
+        "DIFF-018: Document auto-run difference as intentional",
+        "DIFF-019: Document quick play difference as intentional"
+      ]
+    }
+  ]
+}

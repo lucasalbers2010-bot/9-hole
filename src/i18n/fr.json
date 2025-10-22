@@ -1,0 +1,32 @@
+{
+  "common": {
+    "back": "Retour",
+    "next": "Suivant",
+    "cancel": "Annuler",
+    "confirm": "Confirmer",
+    "save": "Enregistrer",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "loading": "Chargement...",
+    "error": "Erreur",
+    "success": "Succès",
+    "close": "Fermer"
+  },
+  "auth": {
+    "signIn": "Se Connecter",
+    "signUp": "S'inscrire",
+    "signOut": "Se Déconnecter"
+  },
+  "home": {
+    "title": "9-Trou",
+    "subtitle": "Édition Familiale Étendue",
+    "quickPlay": "Jeu Rapide (Solo)",
+    "multiplayer": "Multijoueur",
+    "journeyMode": "Mode Voyage"
+  },
+  "game": {
+    "yourTurn": "Votre Tour",
+    "knock": "Frapper",
+    "score": "Score"
+  }
+}
