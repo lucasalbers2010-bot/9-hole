@@ -5,7 +5,11 @@ import "./index.css";
 import { reportWebVitals, sendToAnalytics } from "./utils/webVitals";
 import { AudioProvider } from "./hooks/useMobileAudio";
 import { qaValidator } from "./utils/QAValidator";
-import { performanceBudget } from "./utils/PerformanceBudget";
+
+// Only import performance budget in production to avoid dev overhead
+const performanceBudget = import.meta.env.PROD
+  ? await import("./utils/PerformanceBudget").then(m => m.performanceBudget)
+  : null;
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
@@ -67,10 +71,12 @@ if (import.meta.env.DEV) {
         qaValidator.printReport();
         console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
         
-        // Log performance budget
-        console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
-        performanceBudget.logReport();
-        console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
+        // Log performance budget (only if available)
+        if (performanceBudget) {
+          console.log('\n━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+          performanceBudget.logReport();
+          console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n');
+        }
         
         const summary = qaValidator.generateSummary();
         if (summary.overallPassed) {
@@ -90,25 +96,8 @@ if (import.meta.env.DEV) {
       }
     });
   }, 5000); // Wait 5s for app to fully settle and get accurate FPS
-  
-  // Continuous performance monitoring
-  let lowFpsCount = 0;
-  setInterval(() => {
-    const fps = performanceBudget.getFPS();
-    if (fps < 55 && fps > 0) {
-      lowFpsCount++;
-      console.warn(`⚠️ Low FPS detected: ${fps}fps (Warning #${lowFpsCount})`);
-      
-      if (lowFpsCount >= 3) {
-        console.error('🚨 PERFORMANCE ISSUE: Sustained low FPS detected!');
-        performanceBudget.logReport();
-        lowFpsCount = 0; // Reset counter
-      }
-    } else if (fps >= 58) {
-      lowFpsCount = 0; // Reset on good performance
-    }
-  }, 10000); // Check every 10 seconds
-  
+
   // Log when QA validator is ready
-  console.log('✅ QA Validation Suite initialized. Tests will run in 3 seconds...');
+  console.log('✅ QA Validation Suite initialized. Tests will run in 5 seconds...');
+  console.log('ℹ️  Performance monitoring disabled in dev mode to reduce overhead');
 }

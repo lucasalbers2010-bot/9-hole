@@ -74,6 +74,8 @@ const MultiplayerGame = () => {
   const initializingRef = useRef(false);
 
   // Unified Multiplayer Engine Hook (SINGLE SOURCE OF TRUTH)
+  // IMPORTANT: Only pass playerPosition when game is active (not in lobby)
+  // This prevents the hook from trying to load game state before it exists
   const {
     gameState: syncedState,
     isReady: engineReady,
@@ -83,10 +85,11 @@ const MultiplayerGame = () => {
     connectionReady,
     engineInteractive,
     forceResync,
+    isConnecting: engineConnecting,
   } = useUnifiedMultiplayer({
     gameId: gameId || "",
     userId: user?.id,
-    playerPosition: myPlayerPosition || undefined,
+    playerPosition: gameRoom?.status === 'active' ? (myPlayerPosition || undefined) : undefined,
   });
   
   // Alias for readability (gameState = syncedState from engine)
@@ -134,12 +137,33 @@ const MultiplayerGame = () => {
     if (data && data.length > 0) {
       setGamePlayers(data);
       setLoadingStep("Players loaded ✓");
+      console.log('[MultiplayerGame] Loaded players:', {
+        count: data.length,
+        players: data.map(p => ({ id: p.user_id, position: p.player_position })),
+        currentUserId: uid,
+      });
       if (uid) {
         const myPlayer = data.find((p) => p.user_id === uid);
         if (myPlayer) {
+          console.log('[MultiplayerGame] Found my player:', {
+            position: myPlayer.player_position,
+            userId: myPlayer.user_id,
+          });
           setMyPlayerPosition(myPlayer.player_position);
+        } else {
+          console.error('[MultiplayerGame] ⚠️ Current user NOT found in game_players!', {
+            currentUserId: uid,
+            availablePlayers: data.map(p => p.user_id),
+          });
+          toast({
+            variant: 'destructive',
+            title: 'Not in Game',
+            description: 'You are not a player in this game. Please join first.',
+          });
         }
       }
+    } else {
+      console.warn('[MultiplayerGame] No players found for game:', gameId);
     }
   };
 
@@ -209,28 +233,12 @@ const MultiplayerGame = () => {
       
       audio.playCardFlip();
       haptics.impact('light');
-      
+
       const newCards = [...myCards];
       newCards[index] = { ...newCards[index], revealed: true, animating: 'flip' as const };
-      
-      // Optimistic update
-      const newPlayersDataOptimistic = gameState.players_data.map((p: any) =>
-        p.position === myPlayerPosition ? { ...p, cards: newCards } : p
-      );
-      setGameState((prev: any) => ({ ...prev, players_data: newPlayersDataOptimistic }));
-      
-      // Clear animation after EXACT SOLO TIMING
-      requestAnimationFrame(() => {
-        setTimeout(() => {
-          const clearedCards = newCards.map((card, i) => 
-            i === index ? { ...card, animating: null } : card
-          );
-          const newPlayersDataCleared = gameState.players_data.map((p: any) =>
-            p.position === myPlayerPosition ? { ...p, cards: clearedCards } : p
-          );
-          setGameState((prev: any) => ({ ...prev, players_data: newPlayersDataCleared }));
-        }, GAME_ANIMATIONS.cardFlip.duration);
-      });
+
+      // Note: Optimistic UI updates removed - engine handles state via syncedState
+      // Animation clearing happens via server state updates through realtime subscription
       
       const newFlippedCount = currentFlipCount + 1;
       
@@ -249,11 +257,8 @@ const MultiplayerGame = () => {
         const current = syncedState || gameState;
         await submitAction(
           'setup_flip',
-          () => {}, // optimistic already applied above
-          () => {
-            // rollback optimistic update on rejection
-            setGameState((prev: any) => ({ ...prev, players_data: gameState.players_data }));
-          },
+          () => {}, // no local optimistic update needed
+          () => {}, // no rollback needed - engine handles via syncedState
           {
             players_data: newPlayersData,
             deck: current.deck,
@@ -266,7 +271,7 @@ const MultiplayerGame = () => {
       } catch (err) {
         if (import.meta.env.DEV) console.error('setup_flip failed', err);
         // Avoid user-facing toast for transient issues; engine will recover
-        await loadGameState();
+        await forceResync();
       }
       
       return;
@@ -278,24 +283,12 @@ const MultiplayerGame = () => {
     if (pendingPenaltyFlip && !myCards[index].revealed) {
       audio.playCardFlip();
       haptics.impact('light');
-      
+
       const newCards = [...myCards];
       newCards[index] = { ...newCards[index], revealed: true, animating: 'flip' as const };
-      
-      const newPlayersDataOptimistic = gameState.players_data.map((p: any) =>
-        p.position === myPlayerPosition ? { ...p, cards: newCards } : p
-      );
-      setGameState((prev: any) => ({ ...prev, players_data: newPlayersDataOptimistic }));
 
+      // Clear local UI state after animation
       setTimeout(() => {
-        const clearedCards = newCards.map((card, i) => 
-          i === index ? { ...card, animating: null } : card
-        );
-        const newPlayersDataCleared = gameState.players_data.map((p: any) =>
-          p.position === myPlayerPosition ? { ...p, cards: clearedCards } : p
-        );
-        setGameState((prev: any) => ({ ...prev, players_data: newPlayersDataCleared }));
-        
         setPendingPenaltyFlip(false);
         setDrawnCard(null);
       }, GAME_ANIMATIONS.cardFlip.duration);
@@ -317,11 +310,8 @@ const MultiplayerGame = () => {
           const current = syncedState || gameState;
           await submitAction(
             'penalty_flip',
-            () => {}, // optimistic already applied
-            () => {
-              // rollback on rejection
-              setGameState((prev: any) => ({ ...prev, players_data: gameState.players_data }));
-            },
+            () => {}, // no local optimistic update needed
+            () => {}, // no rollback needed - engine handles via syncedState
             {
               players_data: validated.playersData,
               deck: current.deck,
@@ -332,7 +322,7 @@ const MultiplayerGame = () => {
           );
         } catch (err) {
           if (import.meta.env.DEV) console.error('penalty_flip failed', err);
-          await loadGameState();
+          await forceResync();
         }
       }, GAME_ANIMATIONS.turnAdvance.delay);
 
@@ -356,23 +346,18 @@ const MultiplayerGame = () => {
       
       audio.playCardPlace();
       haptics.impact('medium');
-      
+
       const newCards = [...myCards];
       const replacedCard = newCards[index];
       newCards[index] = { ...drawnCard, revealed: true };
-      
+
       const newPlayersData = gameState.players_data.map((p: any) =>
         p.position === myPlayerPosition ? { ...p, cards: newCards } : p
       );
-      
+
       const newDiscardPile = [replacedCard, ...gameState.discard_pile];
-      
-      setGameState((prev: any) => ({
-        ...prev,
-        players_data: newPlayersData,
-        discard_pile: newDiscardPile,
-      }));
-      
+
+      // Clear local UI state immediately
       setDrawnCard(null);
       setSelectedCardIndex(null);
       setDiscardSelected(false);
@@ -387,21 +372,16 @@ const MultiplayerGame = () => {
 
       // UNIFIED ENGINE: replace_card action
       const delay = shouldEnd ? GAME_ANIMATIONS.endRound.delay : GAME_ANIMATIONS.turnAdvance.delay;
-      
+
       setTimeout(async () => {
         try {
           const current = syncedState || gameState;
           await submitAction(
             'replace_card',
-            () => {}, // optimistic already applied
+            () => {}, // no local optimistic update needed
             () => {
-              // rollback on rejection
-              setGameState((prev: any) => ({
-                ...prev,
-                players_data: gameState.players_data,
-                discard_pile: gameState.discard_pile,
-              }));
-              setDrawnCard(drawnCard); // restore drawn card
+              // Restore local UI state on rejection
+              setDrawnCard(drawnCard);
             },
             {
               players_data: validated.playersData,
@@ -414,7 +394,7 @@ const MultiplayerGame = () => {
           audio.playYourTurn();
         } catch (err) {
           if (import.meta.env.DEV) console.error('replace_card failed', err);
-          await loadGameState();
+          await forceResync();
         }
       }, delay);
     }
@@ -441,24 +421,16 @@ const MultiplayerGame = () => {
     if (discardSelected && drawnCard) {
       audio.playClick();
       haptics.impact('light');
-      const newDiscardPile = [drawnCard, ...gameState.discard_pile];
-      setGameState((prev: any) => ({
-        ...prev,
-        discard_pile: newDiscardPile,
-      }));
+      // Return card to discard pile (handled by server)
       setDrawnCard(null);
       setDiscardSelected(false);
-      
+
       setTimeout(() => {
         if (gameState.deck.length > 0) {
           audio.playCardFlip();
           const card = { ...gameState.deck[0], animating: 'draw' as const };
           setDrawnCard(card);
-          setGameState((prev: any) => ({
-            ...prev,
-            deck: prev.deck.slice(1),
-          }));
-          
+
           requestAnimationFrame(() => {
             setTimeout(() => {
               setDrawnCard((prev) => prev ? { ...prev, animating: null } : null);
@@ -471,32 +443,24 @@ const MultiplayerGame = () => {
     
     audio.playCardFlip();
     const card = { ...gameState.deck[0], animating: 'draw' as const };
-    
+
     setDrawnCard(card);
     const newDeck = gameState.deck.slice(1);
-    setGameState((prev: any) => ({
-      ...prev,
-      deck: newDeck,
-    }));
-    
+
     requestAnimationFrame(() => {
       setTimeout(() => {
         setDrawnCard((prev) => prev ? { ...prev, animating: null } : null);
       }, GAME_ANIMATIONS.cardDraw.duration);
     });
-    
+
     // UNIFIED ENGINE: Persist draw_card action to server
     try {
       const current = syncedState || gameState;
       await submitAction(
         'draw_card',
-        () => {}, // optimistic already applied
+        () => {}, // no local optimistic update needed
         () => {
-          // rollback on rejection
-          setGameState((prev: any) => ({
-            ...prev,
-            deck: gameState.deck,
-          }));
+          // Rollback local UI state on rejection
           setDrawnCard(null);
         },
         {
@@ -538,14 +502,10 @@ const MultiplayerGame = () => {
     audio.playCardFlip();
     haptics.impact('medium');
     const card = { ...gameState.discard_pile[0], animating: 'draw' as const };
-    
+
     setDrawnCard(card);
-    setGameState((prev: any) => ({
-      ...prev,
-      discard_pile: prev.discard_pile.slice(1),
-    }));
     setDiscardSelected(true);
-    
+
     requestAnimationFrame(() => {
       setTimeout(() => {
         setDrawnCard((prev) => prev ? { ...prev, animating: null } : null);
@@ -556,23 +516,20 @@ const MultiplayerGame = () => {
   const handleDiscardDrawnCard = async () => {
     // READY GATE: Block all input until fully ready (use engineInteractive)
     if (!engineInteractive) return;
-    
+
     if (!drawnCard || discardSelected) return;
     if (!gameState || !myPlayerPosition) return;
-    
+
     audio.playCardPlace();
     haptics.impact('light');
-    
+
     const animatedCard = { ...drawnCard, animating: 'move' as const };
     setDrawnCard(animatedCard);
-    
+
     setTimeout(() => {
-      setGameState((prev: any) => ({
-        ...prev,
-        discard_pile: [drawnCard, ...prev.discard_pile],
-      }));
+      // Server will update discard_pile via syncedState
       setPendingPenaltyFlip(true);
-      
+
       setTimeout(() => {
         setDrawnCard(null);
       }, 100);
@@ -587,7 +544,7 @@ const MultiplayerGame = () => {
   }, [gameId]);
 
   // ============= INITIALIZATION =============
-  
+
   useEffect(() => {
     const initAuth = async () => {
       const { data: { user: currentUser } } = await supabase.auth.getUser();
@@ -597,18 +554,108 @@ const MultiplayerGame = () => {
           loadGame(),
           loadPlayers(currentUser.id),
         ]);
+      } else {
+        // Not logged in - redirect to auth page
+        console.warn('[MultiplayerGame] User not authenticated, redirecting to auth');
+        toast({
+          variant: 'destructive',
+          title: 'Authentication Required',
+          description: 'Please log in to play multiplayer',
+        });
+        setTimeout(() => navigate('/auth'), 1500);
       }
     };
     initAuth();
+  }, [gameId, navigate, toast]);
+
+  // CRITICAL FIX: Subscribe to game_rooms updates to detect when host starts the game
+  useEffect(() => {
+    if (!gameId) return;
+
+    console.log('[MultiplayerGame] Setting up game_rooms realtime subscription');
+
+    const channel = supabase
+      .channel(`game_room_${gameId}`)
+      .on(
+        'postgres_changes',
+        {
+          event: 'UPDATE',
+          schema: 'public',
+          table: 'game_rooms',
+          filter: `id=eq.${gameId}`,
+        },
+        (payload) => {
+          console.log('[MultiplayerGame] Game room updated:', payload.new);
+          const updatedRoom = payload.new as any;
+
+          // Update local game room state with new data
+          setGameRoom(updatedRoom);
+
+          // If status changed to active, log it
+          if (updatedRoom.status === 'active') {
+            console.log('[MultiplayerGame] 🎮 Game room is now ACTIVE - multiplayer engine will auto-connect');
+          }
+        }
+      )
+      .subscribe((status) => {
+        console.log('[MultiplayerGame] Subscription status:', status);
+      });
+
+    return () => {
+      console.log('[MultiplayerGame] Cleaning up game_rooms subscription');
+      supabase.removeChannel(channel);
+    };
   }, [gameId]);
 
+  // Update loading step based on engine connection state
   useEffect(() => {
-    if (user && gameRoom?.status === 'active') {
-      loadGameState(user.id);
+    if (gameRoom?.status === 'active' && myPlayerPosition) {
+      if (engineConnecting) {
+        setLoadingStep("Connecting to game...");
+      } else if (!gameState && connectionReady) {
+        setLoadingStep("Loading game state...");
+      } else if (gameState) {
+        setLoadingStep("Game ready!");
+      }
     }
-  }, [user, gameRoom?.status]);
-  
+  }, [gameRoom?.status, myPlayerPosition, engineConnecting, gameState, connectionReady]);
+
+  // Connection timeout - if no gameState after 15 seconds, show error
+  useEffect(() => {
+    if (gameRoom?.status === 'active' && myPlayerPosition && !gameState) {
+      const timeout = setTimeout(() => {
+        if (!gameState) {
+          console.error('[MultiplayerGame] Connection timeout - no game state after 15s');
+          setLoadingStep("Connection timeout");
+          setLoadingFailed(true);
+          toast({
+            variant: 'destructive',
+            title: 'Connection Timeout',
+            description: 'Failed to load game state. Please try again.',
+          });
+        }
+      }, 15000); // 15 second timeout
+
+      return () => clearTimeout(timeout);
+    }
+  }, [gameRoom?.status, myPlayerPosition, gameState, toast]);
+
   // NO LOCAL READINESS COMPUTATION - engineReady is the SINGLE source of truth
+
+  // Wait for user to be loaded before initializing anything
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/5 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md p-8 space-y-6 text-center">
+          <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
+          <div className="space-y-2">
+            <h2 className="text-2xl font-bold">Authenticating...</h2>
+            <p className="text-sm text-muted-foreground">Checking your login status</p>
+          </div>
+        </Card>
+      </div>
+    );
+  }
 
   if (!gameRoom || gameRoom.status === 'waiting') {
     const isHost = user?.id === gameRoom?.host_user_id;
@@ -632,7 +679,11 @@ const MultiplayerGame = () => {
           } else {
             console.log('[MultiplayerGame] Game started', data);
             toast({ title: 'Game started!', description: 'Setting up...' });
-            // Engine will auto-hydrate from the new snapshot via realtime subscription
+
+            // CRITICAL FIX: Reload game room to get updated status immediately
+            // This ensures the local state reflects status='active' right away
+            await loadGame();
+            console.log('[MultiplayerGame] Game room reloaded - status should now be active');
           }
         } : undefined}
       />
@@ -643,20 +694,38 @@ const MultiplayerGame = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-background via-background to-secondary/5 flex items-center justify-center p-4">
         <Card className="w-full max-w-md p-8 space-y-6 text-center">
-          <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
+          {!loadingFailed && (
+            <Loader2 className="h-12 w-12 animate-spin mx-auto text-primary" />
+          )}
+          {loadingFailed && (
+            <AlertCircle className="h-12 w-12 mx-auto text-destructive" />
+          )}
           <div className="space-y-2">
             <h2 className="text-2xl font-bold">{loadingStep}</h2>
             {loadingFailed && (
-              <div className="flex items-center justify-center gap-2 text-destructive">
-                <AlertCircle className="h-5 w-5" />
-                <p className="text-sm">Failed to load game. Please try again.</p>
+              <div className="flex flex-col items-center justify-center gap-2 text-destructive">
+                <p className="text-sm">Unable to connect to the game server.</p>
+                <p className="text-xs text-muted-foreground">
+                  Check your internet connection or try refreshing the page.
+                </p>
               </div>
             )}
           </div>
           {loadingFailed && (
-            <Button onClick={() => navigate("/multiplayer-lobby")} variant="outline">
-              Return to Lobby
-            </Button>
+            <div className="flex flex-col gap-2">
+              <Button
+                onClick={() => window.location.reload()}
+                variant="default"
+              >
+                Retry Connection
+              </Button>
+              <Button
+                onClick={() => navigate("/multiplayer-lobby")}
+                variant="outline"
+              >
+                Return to Lobby
+              </Button>
+            </div>
           )}
         </Card>
       </div>

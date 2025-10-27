@@ -373,13 +373,32 @@ export class UnifiedMultiplayerEngine {
   // ==========================================================================
 
   private async loadInitialState(): Promise<void> {
-    console.log('[UnifiedEngine] Loading initial state...');
-    
+    console.log('[UnifiedEngine] Loading initial state...', {
+      gameId: this.gameId,
+      userId: this.userId,
+    });
+
+    // Check if user is authenticated
+    const { data: { user } } = await supabase.auth.getUser();
+    console.log('[UnifiedEngine] Current auth user:', user?.id, user?.email);
+
+    if (!user) {
+      throw new Error('User not authenticated - cannot load game state');
+    }
+
     const { data, error } = await supabase.rpc('get_game_state_snapshot', {
       _game_room_id: this.gameId,
     });
 
-    if (error) throw error;
+    if (error) {
+      console.error('[UnifiedEngine] RPC error:', {
+        message: error.message,
+        details: error.details,
+        hint: error.hint,
+        code: error.code,
+      });
+      throw error;
+    }
     if (!data) throw new Error('No state data');
 
     const state = data as unknown as GameState;
