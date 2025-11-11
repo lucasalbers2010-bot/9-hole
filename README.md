@@ -1,73 +1,114 @@
-# Welcome to your Lovable project
+# 9-Hole - Mobile Game
 
-## Project info
+## 🎯 PROJECT FOCUS: MOBILE-ONLY
 
-**URL**: https://lovable.dev/projects/00bff159-f8dd-4d08-89bb-3b47beafb567
+**This project is now focused exclusively on the mobile/Expo version.**
 
-## How can I edit this code?
+### Active Development:
+- **Mobile App**: `/app/` directory (Expo/React Native)
+- **Run Command**: `npx expo start`
 
-There are several ways of editing your application.
+### Archived:
+- **Web Version**: Moved to `/web-version-archived/` (not actively developed)
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/00bff159-f8dd-4d08-89bb-3b47beafb567) and start prompting.
+## Quick Start
 
-Changes made via Lovable will be committed automatically to this repo.
+### Prerequisites
+- Node.js (v16+)
+- Expo Go app on your phone
+  - iOS: https://apps.apple.com/app/expo-go/id982107779
+  - Android: https://play.google.com/store/apps/details?id=host.exp.exponent
 
-**Use your preferred IDE**
+### Run Mobile App
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+```bash
+# Install dependencies
+npm install
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+# Start Expo server
+npx expo start
 
-Follow these steps:
-
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+# Scan QR code with Expo Go app
 ```
 
-**Edit a file directly in GitHub**
+---
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Project Structure
 
-**Use GitHub Codespaces**
+```
+9-hole/
+├── app/                    # 📱 MOBILE APP (ACTIVE)
+│   ├── components/         # Card, ScoreCard
+│   ├── lib/               # Game logic, AI, animations
+│   ├── index.tsx          # Home screen
+│   ├── solo-game.tsx      # Solo game screen
+│   └── _layout.tsx        # Navigation
+├── web-version-archived/   # 🗄️ WEB VERSION (ARCHIVED)
+│   ├── src/               # React web components
+│   ├── index.html
+│   └── vite.config.ts
+├── app.json               # Expo config
+├── package.json
+└── README.md             # This file
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+---
 
-## What technologies are used for this project?
+## Mobile Development
 
-This project is built with:
+### Key Files:
+- **`/app/solo-game.tsx`** - Main game screen
+- **`/app/components/Card.tsx`** - Card component
+- **`/app/lib/anim.ts`** - Animation constants (LAYOUT, ANIM)
+- **`/app/lib/scoring.ts`** - Game logic
+- **`/app/lib/ai.ts`** - AI opponent
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+### Card Dimensions (LAYOUT constants):
+- Width: `70px`
+- Height: `95px`
+- Border Radius: `8px`
+- **All cards (grid, deck, discard) use these exact dimensions**
 
-## How can I deploy this project?
+---
 
-Simply open [Lovable](https://lovable.dev/projects/00bff159-f8dd-4d08-89bb-3b47beafb567) and click on Share -> Publish.
+## Recent Changes
 
-## Can I connect a custom domain to my Lovable project?
+### ✅ Card Size Parity Fix (Nov 3, 2025)
+- Fixed deck & discard pile to match grid card dimensions
+- All cards now use `LAYOUT.CARD_WIDTH` and `LAYOUT.CARD_HEIGHT`
+- Removed padding/sizing differences
+- Labels positioned outside cards to maintain consistent dimensions
 
-Yes, you can!
+### 🗄️ Web Version Archived
+- Moved web version to `/web-version-archived/`
+- Focus shifted to mobile-only development
+- Stopped web dev server (port 8080)
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+---
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+## Commands
+
+```bash
+# Development
+npx expo start              # Start Expo server
+npx expo start --clear      # Start with cache cleared
+
+# Don't use these (web version archived):
+# npm run dev               # ❌ Web version (archived)
+# npm run build             # ❌ Web version (archived)
+```
+
+---
+
+## Status
+
+✅ **Mobile App**: Active development
+🗄️ **Web Version**: Archived (not maintained)
+📱 **Platform**: iOS & Android via Expo Go
+
+---
+
+**Last Updated**: November 3, 2025
+**Focus**: Mobile-only game development
