@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content" />
+    <meta name="theme-color" content="#D4AF37" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="apple-touch-icon" href="/favicon.ico" />
+    <link rel="apple-touch-startup-image" href="/icon-512.png" />
+    
+    <!-- Enhanced Security Headers -->
+    <!-- TEMPORARY: CSP disabled for Safari debugging - re-enable for production -->
+    <!-- <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://00bff159-f8dd-4d08-89bb-3b47beafb567.lovableproject.com https://*.lovableproject.com https://*.supabase.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https: blob:; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://ai.gateway.lovable.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;" /> -->
+    <meta http-equiv="Strict-Transport-Security" content="max-age=31536000; includeSubDomains; preload" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <!-- X-Frame-Options removed - should be set via HTTP header, not meta tag -->
+    <meta http-equiv="Referrer-Policy" content="strict-origin-when-cross-origin" />
+    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=(), camera=()" />
+    <meta http-equiv="X-XSS-Protection" content="1; mode=block" />
+    
+    <!-- Preconnect to external resources -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://xuriyusqwpbkmbrxqgtm.supabase.co">
+    
+    <!-- Preload critical fonts with font-display swap -->
+    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Inter:wght@400;500;600&display=swap"></noscript>
+    
+    <!-- Preload critical game assets -->
+    <link rel="preload" href="/assets/cards/card-back-new.png" as="image" />
+    <link rel="modulepreload" href="/src/main.tsx" />
+    
+    <title>9-Hole: Extended Family Edition - Multiplayer Card Golf</title>
+    <meta name="description" content="Play 9-Hole card golf with friends and family. Join with a code, compete against AI, and climb the Journey Mode ladder!" />
+    <meta name="author" content="9-Hole Game" />
+
+    <meta property="og:title" content="9-Hole: Extended Family Edition" />
+    <meta property="og:description" content="Multiplayer card golf game with AI opponents, Journey Mode, and real-time gameplay" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@lovable_dev" />
+    <meta name="twitter:image" content="https://lovable.dev/opengraph-image-p98pqg.png" />
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx" defer></script>
+    <noscript>
+      <div style="display: flex; align-items: center; justify-content: center; height: 100vh; font-family: system-ui; text-align: center; padding: 20px;">
+        <div>
+          <h1 style="color: #D4AF37;">JavaScript Required</h1>
+          <p>Please enable JavaScript to play 9-Hole Card Golf.</p>
+        </div>
+      </div>
+    </noscript>
+  </body>
+</html>

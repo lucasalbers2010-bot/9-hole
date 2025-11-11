@@ -1,0 +1,969 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    /* 9-Hole Design System - Vintage Golf Aesthetic */
+    --background: 40 30% 88%;
+    --foreground: 140 60% 15%;
+
+    --card: 40 35% 92%;
+    --card-foreground: 140 60% 15%;
+
+    --popover: 40 35% 90%;
+    --popover-foreground: 140 60% 15%;
+
+    /* Primary is vintage green */
+    --primary: 140 40% 38%;
+    --primary-foreground: 40 30% 88%;
+
+    --secondary: 140 30% 45%;
+    --secondary-foreground: 40 30% 88%;
+
+    --muted: 140 20% 65%;
+    --muted-foreground: 140 30% 30%;
+
+    --accent: 35 45% 60%;
+    --accent-foreground: 140 60% 15%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 40 30% 88%;
+
+    --border: 140 25% 70%;
+    --input: 40 30% 85%;
+    --ring: 140 40% 38%;
+
+    --radius: 0.75rem;
+
+    /* Brand Colors - Vintage Golf Palette */
+    --vintage-green-dark: 140 60% 15%;
+    --vintage-green: 140 40% 38%;
+    --vintage-green-soft: 140 30% 45%;
+    --vintage-cream: 40 30% 88%;
+    --vintage-beige: 40 35% 75%;
+    --vintage-tan: 35 45% 60%;
+    --vintage-accent: 30 50% 55%;
+    --table-felt: 140 40% 30%;
+    
+    /* Vintage Gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(40 30% 88%), hsl(40 25% 85%));
+    --gradient-green: linear-gradient(135deg, hsl(140 40% 38%), hsl(140 45% 42%));
+    --gradient-tan: linear-gradient(135deg, hsl(35 45% 60%), hsl(35 50% 65%));
+    --gradient-cream: linear-gradient(135deg, hsl(40 35% 92%), hsl(40 30% 88%));
+    --gradient-card: linear-gradient(180deg, hsl(40 35% 90%), hsl(40 30% 85%));
+    --gradient-felt: linear-gradient(135deg, hsl(140 40% 30%), hsl(140 35% 25%));
+    
+    /* Vintage Effects & Elevations */
+    --shadow-elegant: 0 8px 24px hsla(140 60% 15% / 0.15);
+    --shadow-card: 0 4px 12px hsla(140 60% 15% / 0.12);
+    --shadow-vintage: 0 2px 8px hsla(140 40% 20% / 0.2);
+    --shadow-green-glow: 0 0 20px hsla(140 40% 38% / 0.3);
+    --shadow-retro: 0 6px 16px hsla(140 60% 15% / 0.18);
+    
+    /* Motion Tokens */
+    --duration-instant: 80ms;
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+    --duration-slow: 300ms;
+    --duration-card-flip: 300ms;
+    --duration-card-move: 400ms;
+    
+    --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-emphasized: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --ease-decelerate: cubic-bezier(0, 0, 0.2, 1);
+    --ease-accelerate: cubic-bezier(0.4, 0, 1, 1);
+    --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    
+    /* Safe Area Insets */
+    --safe-top: env(safe-area-inset-top);
+    --safe-bottom: env(safe-area-inset-bottom);
+    --safe-left: env(safe-area-inset-left);
+    --safe-right: env(safe-area-inset-right);
+  }
+
+  /* Ensure cards show immediately when reduce-motion is preferred */
+  @media (prefers-reduced-motion: reduce) {
+    .motion-safe\:animate-fade-in {
+      opacity: 1 !important;
+      animation: none !important;
+    }
+  }
+
+  .dark {
+    /* Dark mode - inverted vintage */
+    --background: 140 30% 12%;
+    --foreground: 40 30% 88%;
+
+    --card: 140 25% 18%;
+    --card-foreground: 40 30% 88%;
+
+    --popover: 140 25% 15%;
+    --popover-foreground: 40 30% 88%;
+
+    --primary: 140 45% 45%;
+    --primary-foreground: 140 60% 15%;
+
+    --secondary: 140 35% 38%;
+    --secondary-foreground: 40 30% 88%;
+
+    --muted: 140 20% 25%;
+    --muted-foreground: 140 15% 65%;
+
+    --accent: 35 50% 55%;
+    --accent-foreground: 140 60% 15%;
+
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 40 30% 88%;
+
+    --border: 140 20% 25%;
+    --input: 140 25% 20%;
+    --ring: 140 45% 45%;
+
+    /* Brand colors for dark mode */
+    --vintage-green-dark: 140 70% 85%;
+    --vintage-green: 140 45% 45%;
+    --vintage-green-soft: 140 35% 38%;
+    --vintage-cream: 40 30% 88%;
+    --vintage-beige: 40 25% 70%;
+    --vintage-tan: 35 40% 55%;
+    --vintage-accent: 30 45% 50%;
+    --table-felt: 140 40% 25%;
+
+    /* Dark mode gradients */
+    --gradient-hero: linear-gradient(135deg, hsl(140 30% 12%), hsl(140 25% 10%));
+    --gradient-green: linear-gradient(135deg, hsl(140 45% 45%), hsl(140 50% 50%));
+    --gradient-tan: linear-gradient(135deg, hsl(35 50% 55%), hsl(35 55% 60%));
+    --gradient-cream: linear-gradient(135deg, hsl(140 25% 18%), hsl(140 20% 15%));
+    --gradient-card: linear-gradient(180deg, hsl(140 25% 20%), hsl(140 30% 15%));
+    --gradient-felt: linear-gradient(135deg, hsl(140 40% 25%), hsl(140 35% 20%));
+
+    /* Dark mode shadows */
+    --shadow-elegant: 0 10px 40px hsla(0 0% 0% / 0.4);
+    --shadow-card: 0 4px 12px hsla(0 0% 0% / 0.3);
+    --shadow-vintage: 0 2px 8px hsla(0 0% 0% / 0.25);
+    --shadow-green-glow: 0 0 20px hsla(140 45% 45% / 0.3);
+    --shadow-retro: 0 6px 16px hsla(0 0% 0% / 0.35);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    height: 100dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    position: fixed;
+    width: 100%;
+    overscroll-behavior: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* === APPLE-GRADE VISUAL ENHANCEMENTS === */
+
+  /* Bold Stroke Text for Headers - Apple Game Style */
+  .text-stroke-bold {
+    -webkit-text-stroke: 3px hsl(var(--vintage-green-dark));
+    paint-order: stroke fill;
+    text-shadow: 
+      2px 2px 0 rgba(0, 0, 0, 0.3),
+      4px 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .text-stroke-gold {
+    -webkit-text-stroke: 2px hsl(43, 89%, 40%);
+    paint-order: stroke fill;
+    text-shadow: 
+      0 2px 4px rgba(0, 0, 0, 0.3),
+      0 0 20px rgba(212, 175, 55, 0.5);
+  }
+
+  /* Premium Gradient Backgrounds - Sky to Landscape */
+  .bg-game-sky {
+    background: linear-gradient(
+      180deg,
+      hsl(197, 71%, 73%) 0%,
+      hsl(197, 60%, 80%) 40%,
+      hsl(35, 85%, 70%) 70%,
+      hsl(35, 80%, 65%) 100%
+    );
+  }
+
+  .bg-golf-landscape {
+    background: linear-gradient(
+      180deg,
+      hsl(197, 71%, 73%) 0%,
+      hsl(35, 85%, 70%) 30%,
+      hsl(120, 40%, 45%) 60%,
+      hsl(120, 45%, 35%) 100%
+    );
+    position: relative;
+  }
+
+  /* Card Glow Effects - Enhanced */
+  .card-glow-cyan {
+    box-shadow: 
+      0 0 0 2px hsl(185, 100%, 50%),
+      0 0 20px hsla(185, 100%, 50%, 0.6),
+      0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 2px solid hsl(185, 100%, 50%);
+  }
+
+  .card-glow-green {
+    box-shadow: 
+      0 0 0 2px hsl(142, 76%, 45%),
+      0 0 20px hsla(142, 76%, 45%, 0.6),
+      0 4px 12px rgba(0, 0, 0, 0.3);
+    border: 2px solid hsl(142, 76%, 45%);
+  }
+
+  .card-glow-gold {
+    box-shadow: 
+      0 0 0 2px hsl(43, 89%, 55%),
+      0 0 25px hsla(43, 89%, 55%, 0.7),
+      0 6px 16px rgba(0, 0, 0, 0.4);
+    border: 2px solid hsl(43, 89%, 55%);
+  }
+
+  /* Premium Card Containers */
+  .game-card-container {
+    background: linear-gradient(
+      135deg,
+      hsla(0, 0%, 100%, 0.15) 0%,
+      hsla(0, 0%, 100%, 0.05) 100%
+    );
+    backdrop-filter: blur(10px);
+    border-radius: 1rem;
+    border: 2px solid hsla(0, 0%, 100%, 0.2);
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.25),
+      inset 0 1px 0 hsla(0, 0%, 100%, 0.3);
+  }
+
+  /* Score Display - Apple Game Style */
+  .score-display {
+    background: linear-gradient(
+      135deg,
+      hsl(220, 50%, 25%) 0%,
+      hsl(220, 60%, 20%) 100%
+    );
+    border: 3px solid hsl(220, 70%, 40%);
+    border-radius: 0.75rem;
+    box-shadow: 
+      0 4px 12px rgba(0, 0, 0, 0.4),
+      inset 0 2px 4px rgba(255, 255, 255, 0.1);
+    color: white;
+    font-weight: 800;
+    font-size: 2rem;
+    padding: 0.75rem 1.5rem;
+    min-width: 5rem;
+    text-align: center;
+  }
+
+  .score-display-red {
+    background: linear-gradient(135deg, hsl(0, 70%, 45%) 0%, hsl(0, 80%, 35%) 100%);
+    border-color: hsl(0, 80%, 50%);
+  }
+
+  /* Coin/XP Display Badge */
+  .coin-badge {
+    background: linear-gradient(
+      135deg,
+      hsl(43, 89%, 55%) 0%,
+      hsl(35, 85%, 50%) 100%
+    );
+    border: 2px solid hsl(43, 100%, 40%);
+    border-radius: 9999px;
+    padding: 0.5rem 1.25rem;
+    box-shadow: 
+      0 4px 12px rgba(0, 0, 0, 0.3),
+      inset 0 -2px 4px rgba(0, 0, 0, 0.2),
+      inset 0 2px 4px rgba(255, 255, 255, 0.4);
+    color: white;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  /* Premium Buttons - Enhanced */
+  .btn-game-primary {
+    background: linear-gradient(
+      135deg,
+      hsl(142, 76%, 45%) 0%,
+      hsl(142, 70%, 35%) 100%
+    );
+    border: 2px solid hsl(142, 80%, 40%);
+    border-radius: 1rem;
+    color: white;
+    font-weight: 700;
+    padding: 1rem 2rem;
+    box-shadow: 
+      0 6px 20px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3),
+      inset 0 -2px 0 rgba(0, 0, 0, 0.2);
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .btn-game-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+      0 8px 24px rgba(0, 0, 0, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-game-primary:active {
+    transform: translateY(0);
+    box-shadow: 
+      0 4px 12px rgba(0, 0, 0, 0.3),
+      inset 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  /* Icon Buttons - Clean Apple Style */
+  .icon-btn-clean {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: hsla(0, 0%, 100%, 0.9);
+    border: 2px solid hsla(0, 0%, 100%, 0.3);
+    box-shadow: 
+      0 4px 12px rgba(0, 0, 0, 0.15),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .icon-btn-clean:active {
+    transform: scale(0.95);
+    box-shadow: 
+      0 2px 8px rgba(0, 0, 0, 0.2),
+      inset 0 1px 3px rgba(0, 0, 0, 0.1);
+  }
+
+  /* Table Felt Texture - Enhanced */
+  .table-felt-premium {
+    background: 
+      radial-gradient(
+        circle at 20% 30%,
+        hsla(0, 0%, 100%, 0.03) 0%,
+        transparent 50%
+      ),
+      radial-gradient(
+        circle at 80% 70%,
+        hsla(0, 0%, 0%, 0.03) 0%,
+        transparent 50%
+      ),
+      linear-gradient(
+        135deg,
+        hsl(120, 30%, 22%) 0%,
+        hsl(120, 35%, 18%) 100%
+      );
+    position: relative;
+  }
+
+  .table-felt-premium::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.03) 2px,
+        rgba(0, 0, 0, 0.03) 4px
+      ),
+      repeating-linear-gradient(
+        90deg,
+        transparent,
+        transparent 2px,
+        rgba(0, 0, 0, 0.03) 2px,
+        rgba(0, 0, 0, 0.03) 4px
+      );
+    pointer-events: none;
+  }
+
+  /* Premium Shadows & Depth */
+  .shadow-game-card {
+    box-shadow: 
+      0 2px 4px rgba(0, 0, 0, 0.1),
+      0 4px 12px rgba(0, 0, 0, 0.15),
+      0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .shadow-game-elevated {
+    box-shadow: 
+      0 4px 8px rgba(0, 0, 0, 0.15),
+      0 8px 20px rgba(0, 0, 0, 0.2),
+      0 16px 32px rgba(0, 0, 0, 0.15);
+  }
+
+  /* Smooth Card Animations - 60fps optimized */
+  /* Enhanced Card Deal Animation - Bezier curve arc with settle effect */
+  @keyframes card-deal-in {
+    0% {
+      opacity: 0;
+      /* Start from deck position (above) with slight rotation */
+      transform: translate3d(var(--start-x, 0), var(--start-y, -100px), 0) scale(0.7) rotateY(180deg) rotateZ(-10deg);
+    }
+    30% {
+      opacity: 1;
+      /* Arc upward (Bezier curve peak) with half-rotation */
+      transform: translate3d(calc(var(--start-x, 0) * 0.5), calc(var(--start-y, -100px) - 40px), 0) scale(0.85) rotateY(90deg) rotateZ(-5deg);
+    }
+    70% {
+      /* Descending along arc to destination */
+      transform: translate3d(0, -10px, 0) scale(0.95) rotateY(20deg) rotateZ(2deg);
+    }
+    85% {
+      /* Settle bounce - scale up to 105% */
+      transform: translate3d(0, 0, 0) scale(1.05) rotateY(0deg) rotateZ(0deg);
+    }
+    100% {
+      opacity: 1;
+      /* Final resting position at 100% scale */
+      transform: translate3d(0, 0, 0) scale(1) rotateY(0deg) rotateZ(0deg);
+    }
+  }
+
+  /* Enhanced 3D Flip Animation - NO SCALE - Wrapper size stays constant */
+  @keyframes card-flip-premium {
+    0% {
+      transform: perspective(800px) rotateY(0deg) translateZ(0);
+    }
+    50% {
+      /* At 90deg, only rotate - NO scale to prevent wrapper size change */
+      transform: perspective(800px) rotateY(90deg) translateZ(20px);
+    }
+    100% {
+      transform: perspective(800px) rotateY(180deg) translateZ(0);
+    }
+  }
+
+  @keyframes card-draw-smooth {
+    0% {
+      opacity: 0;
+      transform: translateY(40px) scale(0.6);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-10px) scale(1.15);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 20px hsla(var(--primary), 0.4);
+    }
+    50% {
+      box-shadow: 0 0 30px hsla(var(--primary), 0.7);
+    }
+  }
+
+  /* Shuffle Flourish Animation - Apple-grade polish */
+  @keyframes shuffle-burst-collapse {
+    0% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 0;
+    }
+    /* Burst phase (0-43% = 150ms of 350ms) */
+    10% {
+      opacity: 1;
+    }
+    43% {
+      transform: translate3d(var(--burst-x), var(--burst-y), 0) rotate(var(--rotation)) scale(1.1);
+      opacity: 1;
+    }
+    /* Collapse phase (43-100% = 200ms of 350ms) */
+    100% {
+      transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+      opacity: 0;
+    }
+  }
+
+  .shuffle-card {
+    animation: shuffle-burst-collapse 350ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    will-change: transform, opacity;
+    transform: translateZ(0);
+  }
+
+  .animate-card-deal {
+    animation: card-deal-in 600ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+  }
+
+  .animate-card-flip {
+    animation: card-flip-premium 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .animate-card-draw {
+    animation: card-draw-smooth 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  /* Staggered Delay for Card Deal - Waterfall effect (50ms intervals) */
+  .card-delay-0 { animation-delay: 0ms; }
+  .card-delay-1 { animation-delay: 50ms; }
+  .card-delay-2 { animation-delay: 100ms; }
+  .card-delay-3 { animation-delay: 150ms; }
+  .card-delay-4 { animation-delay: 200ms; }
+  .card-delay-5 { animation-delay: 250ms; }
+  .card-delay-6 { animation-delay: 300ms; }
+  .card-delay-7 { animation-delay: 350ms; }
+  .card-delay-8 { animation-delay: 400ms; }
+  .card-delay-9 { animation-delay: 450ms; }
+  .card-delay-10 { animation-delay: 500ms; }
+  .card-delay-11 { animation-delay: 550ms; }
+  .card-delay-12 { animation-delay: 600ms; }
+  .card-delay-13 { animation-delay: 650ms; }
+  .card-delay-14 { animation-delay: 700ms; }
+  .card-delay-15 { animation-delay: 750ms; }
+
+  #root {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer utilities {
+  /* Glass Panel with elegant depth */
+  .glass-panel {
+    @apply bg-card/90 backdrop-blur-2xl border border-border/50;
+    box-shadow: var(--shadow-elegant);
+    border-radius: var(--radius);
+  }
+
+  /* Vintage Buttons - Optimized for touch */
+  .btn-vintage {
+    @apply bg-gradient-to-br from-primary to-secondary text-foreground;
+    @apply shadow-vintage font-semibold tracking-wide;
+    @apply transition-all border-2 border-primary;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-emphasized);
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .btn-vintage:hover {
+    @apply scale-105 shadow-green-glow;
+  }
+  
+  .btn-vintage:active {
+    @apply scale-95;
+    transition-duration: var(--duration-instant);
+  }
+
+  .btn-retro {
+    @apply bg-gradient-to-br from-accent to-muted text-foreground;
+    @apply shadow-retro font-semibold tracking-wide;
+    @apply transition-all border-2 border-accent;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-emphasized);
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  .btn-retro:hover {
+    @apply scale-105;
+  }
+  
+  .btn-retro:active {
+    @apply scale-95;
+    transition-duration: var(--duration-instant);
+  }
+
+  /* Typography */
+  .vintage-text {
+    font-family: 'Playfair Display', Georgia, serif;
+    @apply text-foreground;
+    text-shadow: 1px 1px 2px hsla(140 60% 15% / 0.1);
+  }
+
+  /* Card Animations - GPU Accelerated for 60 FPS */
+  .card-flip {
+    transform-style: preserve-3d;
+    transition: transform var(--duration-card-flip) var(--ease-emphasized);
+    will-change: transform;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+  }
+
+  .card-flip-back {
+    transform: rotateY(180deg) translateZ(0);
+  }
+  
+  .card-flip-enter {
+    animation: card-flip-in var(--duration-card-flip) var(--ease-emphasized) forwards;
+  }
+  
+  @keyframes card-flip-in {
+    0% {
+      transform: rotateY(0deg) scale(1) translateZ(0);
+    }
+    50% {
+      transform: rotateY(90deg) scale(1.05) translateZ(0);
+    }
+    100% {
+      transform: rotateY(180deg) scale(1) translateZ(0);
+    }
+  }
+  
+  /* Glossy effect for cards */
+  .card-gloss {
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .card-gloss::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      115deg,
+      transparent 40%,
+      hsla(0 0% 100% / 0.15) 50%,
+      transparent 60%
+    );
+    transform: translateX(-100%);
+    transition: transform var(--duration-slow) var(--ease-standard);
+  }
+  
+  .card-gloss:hover::after {
+    transform: translateX(100%);
+  }
+
+  /* Backgrounds */
+  .premium-gradient {
+    background: var(--gradient-premium);
+  }
+
+  .felt-texture {
+    background: var(--gradient-felt);
+    position: relative;
+  }
+  
+  .felt-texture::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: 
+      radial-gradient(circle at 20% 30%, hsla(142 50% 25% / 0.3) 1px, transparent 1px),
+      radial-gradient(circle at 70% 60%, hsla(142 50% 25% / 0.3) 1px, transparent 1px);
+    background-size: 40px 40px, 60px 60px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  /* Safe Area Support */
+  .safe-top {
+    padding-top: var(--safe-top);
+  }
+  
+  .safe-bottom {
+    padding-bottom: var(--safe-bottom);
+  }
+  
+  .safe-x {
+    padding-left: max(var(--safe-left), 1rem);
+    padding-right: max(var(--safe-right), 1rem);
+  }
+
+  /* Screen Reader Only */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+  
+  /* Touch Target Helper */
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Performance Optimizations */
+  .gpu-accelerate {
+    transform: translateZ(0);
+    will-change: transform;
+  }
+  
+  .no-tap-highlight {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  /* Card Movement Animations - GPU Optimized */
+  .card-move-to-discard {
+    animation: move-to-discard var(--duration-card-move) var(--ease-emphasized) forwards;
+  }
+  
+  @keyframes move-to-discard {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: translate3d(var(--move-x, 0), var(--move-y, -20px), 0) scale(1.1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: translate3d(var(--move-x, 0), var(--move-y, 0), 0) scale(0.95);
+      opacity: 0.7;
+    }
+  }
+  
+  .card-draw-animation {
+    animation: draw-card var(--duration-card-move) var(--ease-standard) forwards;
+  }
+  
+  @keyframes draw-card {
+    0% {
+      transform: translate3d(var(--start-x, 0), var(--start-y, 0), 0) scale(0.85);
+      opacity: 0;
+    }
+    60% {
+      transform: translate3d(0, -8px, 0) scale(1.03);
+      opacity: 1;
+    }
+    100% {
+      transform: translate3d(0, 0, 0) scale(1);
+      opacity: 1;
+    }
+  }
+
+  /* Animation delays for staggered effects */
+  .animation-delay-150 {
+    animation-delay: 150ms;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .animation-delay-450 {
+    animation-delay: 450ms;
+  }
+  
+  .card-flip-reveal {
+    animation: flip-reveal var(--duration-card-flip) var(--ease-emphasized) forwards;
+  }
+  
+  @keyframes flip-reveal {
+    0% {
+      transform: perspective(800px) rotateY(0deg) translateZ(0);
+    }
+    50% {
+      transform: perspective(800px) rotateY(90deg) scale(1.03) translateZ(0);
+    }
+    100% {
+      transform: perspective(800px) rotateY(180deg) translateZ(0);
+    }
+  }
+  
+  .shadow-gold-glow {
+    box-shadow: var(--shadow-gold-glow);
+  }
+  
+  .shadow-green-glow {
+    box-shadow: var(--shadow-green-glow);
+  }
+  
+  .shadow-cyan-glow {
+    box-shadow: var(--shadow-cyan-glow);
+  }
+
+  /* Touch targets for accessibility - iOS optimized */
+  .touch-target {
+    min-width: 44px;
+    min-height: 44px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Responsive button text for mobile */
+  @media (max-width: 380px) {
+    .tip-caddy-responsive {
+      font-size: 0.75rem;
+      padding-left: 0.5rem;
+      padding-right: 0.5rem;
+    }
+  }
+
+  /* Performance optimizations for smooth 60fps */
+  .gpu-accelerate {
+    transform: translateZ(0);
+    backface-visibility: hidden;
+    perspective: 1000px;
+    -webkit-backface-visibility: hidden;
+    -webkit-perspective: 1000px;
+    -webkit-transform: translateZ(0);
+  }
+  
+  /* Optimize card rendering to eliminate flicker */
+  .card-stable {
+    contain: layout style paint;
+    content-visibility: auto;
+    will-change: auto;
+  }
+  
+  /* Improve rendering performance */
+  img {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+
+  /* Reduced motion support */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* Focus visible styles for keyboard navigation */
+  *:focus-visible {
+    outline: 2px solid hsl(var(--primary));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* 8pt spacing rhythm utilities */
+  .space-1 { margin: 8px; }
+  .space-2 { margin: 16px; }
+  .space-3 { margin: 24px; }
+  .space-4 { margin: 32px; }
+  .space-5 { margin: 40px; }
+  .space-6 { margin: 48px; }
+
+  .gap-1 { gap: 8px; }
+  .gap-2 { gap: 16px; }
+  .gap-3 { gap: 24px; }
+  .gap-4 { gap: 32px; }
+  .gap-5 { gap: 40px; }
+  .gap-6 { gap: 48px; }
+
+  /* High contrast mode support */
+  @media (prefers-contrast: high) {
+    * {
+      outline-width: 2px !important;
+    }
+  }
+
+  /* Button Premium - Gold gradient */
+  .btn-premium {
+    background: linear-gradient(135deg, hsl(var(--vintage-tan)), hsl(var(--vintage-accent)));
+    @apply text-vintage-green-dark font-bold;
+    box-shadow: 
+      0 4px 12px hsla(35 45% 60% / 0.3),
+      inset 0 1px 0 hsla(0 0% 100% / 0.2);
+    border: 1px solid hsla(35 50% 65% / 0.5);
+  }
+  
+  .btn-premium:hover {
+    background: linear-gradient(135deg, hsl(var(--vintage-accent)), hsl(var(--vintage-tan)));
+    box-shadow: 
+      0 6px 20px hsla(35 45% 60% / 0.4),
+      inset 0 1px 0 hsla(0 0% 100% / 0.3);
+  }
+  
+  .btn-premium:active {
+    box-shadow: 
+      0 2px 8px hsla(35 45% 60% / 0.3),
+      inset 0 2px 4px hsla(0 0% 0% / 0.1);
+  }
+
+  /* Button Gold */
+  .btn-gold {
+    background: linear-gradient(135deg, hsl(35 55% 60%), hsl(35 65% 70%));
+    @apply text-vintage-green-dark font-bold;
+    box-shadow: 0 4px 16px hsla(35 55% 60% / 0.4);
+  }
+
+  /* Button Cyan */
+  .btn-cyan {
+    background: linear-gradient(135deg, hsl(180 50% 50%), hsl(180 60% 60%));
+    @apply text-white font-bold;
+    box-shadow: 0 4px 16px hsla(180 50% 50% / 0.4);
+  }
+
+  /* iOS-optimized padding for safe areas */
+  .pt-safe {
+    padding-top: max(env(safe-area-inset-top), 1rem);
+  }
+
+  .pb-safe {
+    padding-bottom: max(env(safe-area-inset-bottom), 1rem);
+  }
+
+  .px-safe {
+    padding-left: max(env(safe-area-inset-left), 1rem);
+    padding-right: max(env(safe-area-inset-right), 1rem);
+  }
+
+  /* Elegant text effects */
+  .elegant-text {
+    background: linear-gradient(135deg, hsl(var(--foreground)), hsl(var(--muted-foreground)));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-weight: 600;
+  }
+
+  /* Score display styles */
+  .score-display {
+    @apply glass-panel p-3 rounded-2xl;
+    background: linear-gradient(135deg, hsl(var(--card)) 0%, hsl(var(--card)/0.8) 100%);
+    border: 2px solid hsl(var(--border)/30);
+  }
+
+  .score-number {
+    @apply text-3xl font-bold;
+    font-family: 'Playfair Display', Georgia, serif;
+    text-shadow: 0 2px 4px hsla(0 0% 0% / 0.1);
+  }
+}

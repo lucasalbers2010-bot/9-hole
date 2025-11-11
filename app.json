@@ -1,0 +1,63 @@
+{
+  "expo": {
+    "name": "9-Hole",
+    "slug": "9-hole",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./nine-hole/assets/images/icon.png",
+    "userInterfaceStyle": "automatic",
+    "splash": {
+      "image": "./nine-hole/assets/images/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#1a1a1a"
+    },
+    "assetBundlePatterns": [
+      "**/*",
+      "assets/fonts/*"
+    ],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ninehole.app",
+      "infoPlist": {
+        "UIBackgroundModes": [
+          "audio"
+        ]
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./nine-hole/assets/images/android-icon-foreground.png",
+        "backgroundColor": "#1a1a1a"
+      },
+      "package": "com.ninehole.app",
+      "permissions": [
+        "VIBRATE"
+      ]
+    },
+    "web": {
+      "favicon": "./public/favicon.ico",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#1a1a1a",
+          "image": "./nine-hole/assets/images/splash-icon.png",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "scheme": "ninehole",
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4df59512-da73-42da-9b1f-b86013d18b41"
+      }
+    }
+  }
+}
